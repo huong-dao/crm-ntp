@@ -192,7 +192,8 @@ export async function updateUser(
       };
     }
 
-    const { id, password, role, isActive, memberId } = parsed.data;
+    const { id, password, memberId } = parsed.data;
+    let { role, isActive } = parsed.data;
 
     if (id === admin.id && !isActive) {
       return {
@@ -204,6 +205,12 @@ export async function updateUser(
     const existing = await prisma.user.findUnique({ where: { id } });
     if (!existing) {
       return { success: false, error: "Tài khoản không tồn tại" };
+    }
+
+    // Không cho tự đổi role của chính mình (khớp với UI).
+    if (id === admin.id) {
+      role = existing.role;
+      isActive = existing.isActive;
     }
 
     const trimmedMemberId = memberId?.trim() || null;

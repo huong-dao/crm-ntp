@@ -40,8 +40,10 @@ export function EditUserForm({
     const result = await updateUser({
       id: user.id,
       password: (form.get("password") as string) || null,
-      role: form.get("role") as "admin" | "user",
-      isActive: form.get("isActive") === "on",
+      // Các input bị disabled (khi sửa chính mình) không có trong FormData,
+      // nên giữ nguyên role/isActive hiện tại thay vì đọc từ form.
+      role: isSelf ? user.role : (form.get("role") as "admin" | "user"),
+      isActive: isSelf ? user.isActive : form.get("isActive") === "on",
       memberId: memberId || null,
     });
 

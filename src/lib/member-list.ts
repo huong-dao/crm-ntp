@@ -33,12 +33,24 @@ export function formatWardDistrict(
   return parts.length > 0 ? parts.join(" - ") : "—";
 }
 
+/** Tín hữu NTP: đang hoạt động + Tin Chúa + là thành viên NTP. */
+export const NTP_BELIEVER_WHERE = {
+  status: "active",
+  isTrusted: true,
+  isNtpPer: true,
+} as const;
+
 export function membersFilterUrl(
   filters: Partial<
     Pick<MemberFiltersInput, "ageDepartment" | "actualDepartment" | "visitTeamId">
-  >
+  > & { ntpBelievers?: boolean }
 ): string {
   const params = new URLSearchParams();
+  if (filters.ntpBelievers) {
+    params.set("status", NTP_BELIEVER_WHERE.status);
+    params.set("isTrusted", "true");
+    params.set("isNtpPer", "true");
+  }
   if (filters.ageDepartment) {
     params.set("ageDepartment", filters.ageDepartment);
   }

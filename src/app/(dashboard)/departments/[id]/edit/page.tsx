@@ -18,8 +18,7 @@ export default async function EditDepartmentPage({
     notFound();
   }
 
-  const canDelete =
-    department.ageMemberCount === 0 && department.actualMemberCount === 0;
+  const canDelete = department.assignedMemberCount === 0;
 
   return (
     <div>

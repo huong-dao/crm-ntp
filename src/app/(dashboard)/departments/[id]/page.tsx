@@ -72,7 +72,7 @@ export default async function DepartmentDetailPage({
             <dd className="mt-1 text-gray-900">
               <MemberCountLink
                 count={department.ageMemberCount}
-                href={membersFilterUrl({ ageDepartment: department.id })}
+                href={membersFilterUrl({ ageDepartment: department.id, ntpBelievers: true })}
               />
             </dd>
           </div>
@@ -81,7 +81,7 @@ export default async function DepartmentDetailPage({
             <dd className="mt-1 text-gray-900">
               <MemberCountLink
                 count={department.actualMemberCount}
-                href={membersFilterUrl({ actualDepartment: department.id })}
+                href={membersFilterUrl({ actualDepartment: department.id, ntpBelievers: true })}
               />
             </dd>
           </div>

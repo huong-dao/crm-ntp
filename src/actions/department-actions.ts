@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import type { ActionResult } from "@/actions/user-actions";
 import { auth } from "@/lib/auth";
-import { DEFAULT_PAGE_SIZE } from "@/lib/member-list";
+import { DEFAULT_PAGE_SIZE, NTP_BELIEVER_WHERE } from "@/lib/member-list";
 import { prisma } from "@/lib/prisma";
 import {
   departmentFormSchema,
@@ -52,6 +52,8 @@ export type DepartmentDetail = {
   createdAt: string;
   ageMemberCount: number;
   actualMemberCount: number;
+  /** Tổng thành viên được gán (mọi trạng thái, không lọc Tin Chúa/NTP). */
+  assignedMemberCount: number;
 };
 
 async function requireAuth() {
@@ -102,8 +104,8 @@ export async function getDepartments(
         createdAt: true,
         _count: {
           select: {
-            ageMembers: true,
-            actualMembers: true,
+            ageMembers: { where: NTP_BELIEVER_WHERE },
+            actualMembers: { where: NTP_BELIEVER_WHERE },
           },
         },
       },
@@ -145,14 +147,20 @@ export async function getDepartmentById(
       createdAt: true,
       _count: {
         select: {
-          ageMembers: true,
-          actualMembers: true,
+          ageMembers: { where: NTP_BELIEVER_WHERE },
+          actualMembers: { where: NTP_BELIEVER_WHERE },
         },
       },
     },
   });
 
   if (!department) return null;
+
+  // Số thành viên được gán (không lọc) — dùng để quyết định có cho xóa hay không.
+  const [assignedAgeCount, assignedActualCount] = await prisma.$transaction([
+    prisma.member.count({ where: { ageDepartmentId: id } }),
+    prisma.member.count({ where: { actualDepartmentId: id } }),
+  ]);
 
   return {
     id: department.id,
@@ -162,6 +170,7 @@ export async function getDepartmentById(
     createdAt: department.createdAt.toISOString(),
     ageMemberCount: department._count.ageMembers,
     actualMemberCount: department._count.actualMembers,
+    assignedMemberCount: assignedAgeCount + assignedActualCount,
   };
 }
 

@@ -108,13 +108,13 @@ export function DepartmentTable({
                 <td className="px-4 py-3 text-gray-600">
                   <MemberCountLink
                     count={department.ageMemberCount}
-                    href={membersFilterUrl({ ageDepartment: department.id })}
+                    href={membersFilterUrl({ ageDepartment: department.id, ntpBelievers: true })}
                   />
                 </td>
                 <td className="px-4 py-3 text-gray-600">
                   <MemberCountLink
                     count={department.actualMemberCount}
-                    href={membersFilterUrl({ actualDepartment: department.id })}
+                    href={membersFilterUrl({ actualDepartment: department.id, ntpBelievers: true })}
                   />
                 </td>
                 <td className="px-4 py-3 text-gray-600">
@@ -164,13 +164,13 @@ export function DepartmentTable({
               <MobileDataRow label="Số thành viên theo độ tuổi">
                 <MemberCountLink
                   count={department.ageMemberCount}
-                  href={membersFilterUrl({ ageDepartment: department.id })}
+                  href={membersFilterUrl({ ageDepartment: department.id, ntpBelievers: true })}
                 />
               </MobileDataRow>
               <MobileDataRow label="Số thành viên thực tế">
                 <MemberCountLink
                   count={department.actualMemberCount}
-                  href={membersFilterUrl({ actualDepartment: department.id })}
+                  href={membersFilterUrl({ actualDepartment: department.id, ntpBelievers: true })}
                 />
               </MobileDataRow>
               <MobileDataRow label="Ngày tạo">

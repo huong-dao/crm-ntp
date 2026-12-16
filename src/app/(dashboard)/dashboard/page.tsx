@@ -6,6 +6,7 @@ import {
 } from "@/actions/dashboard-actions";
 import { DashboardTeamVisitStatsTable } from "@/components/dashboard/dashboard-team-visit-stats-table";
 import { VisitCalendar } from "@/components/dashboard/visit-calendar";
+import { membersFilterUrl } from "@/lib/member-list";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -21,6 +22,11 @@ const statCards = [
     key: "totalMembers",
     label: "Thành viên (hoạt động)",
     href: "/members?status=active",
+  },
+  {
+    key: "ntpBelievers",
+    label: "Tín hữu NTP (Tin Chúa + Thành viên NTP)",
+    href: membersFilterUrl({ ntpBelievers: true }),
   },
   {
     key: "totalHouseholds",
@@ -71,7 +77,7 @@ export default async function DashboardPage({
         </p>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {statCards.map((card) => (
           <Link
             key={card.key}

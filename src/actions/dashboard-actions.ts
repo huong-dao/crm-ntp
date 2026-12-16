@@ -2,6 +2,7 @@
 
 import type { VisitRequestStatus, VisitRequestType } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { NTP_BELIEVER_WHERE } from "@/lib/member-list";
 import { prisma } from "@/lib/prisma";
 import {
   buildVisitRequestTeamScopeWhere,
@@ -10,6 +11,7 @@ import {
 
 export type DashboardStats = {
   totalMembers: number;
+  ntpBelievers: number;
   totalHouseholds: number;
   scheduledVisitsThisWeek: number;
   totalTeams: number;
@@ -103,9 +105,15 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   const { start, end } = getWeekRange();
 
-  const [totalMembers, totalHouseholds, scheduledVisitsThisWeek, totalTeams] =
-    await prisma.$transaction([
+  const [
+    totalMembers,
+    ntpBelievers,
+    totalHouseholds,
+    scheduledVisitsThisWeek,
+    totalTeams,
+  ] = await prisma.$transaction([
       prisma.member.count({ where: { status: "active" } }),
+      prisma.member.count({ where: NTP_BELIEVER_WHERE }),
       prisma.household.count(),
       prisma.visitRequest.count({
         where: {
@@ -118,6 +126,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   return {
     totalMembers,
+    ntpBelievers,
     totalHouseholds,
     scheduledVisitsThisWeek,
     totalTeams,
