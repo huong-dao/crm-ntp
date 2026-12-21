@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,9 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CancelIcon, SaveIcon } from "@/lib/button-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-const selectClass =
-  "flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3a5f]";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 export function VisitTeamForm({
   mode,
@@ -35,6 +33,19 @@ export function VisitTeamForm({
   const isEdit = mode === "edit" && team;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [leaderMemberId, setLeaderMemberId] = useState(
+    team?.leaderMemberId ?? ""
+  );
+
+  const leaderSelectOptions = useMemo(
+    () =>
+      leaderOptions.map((member) => ({
+        value: member.id,
+        label: `${member.code} — ${member.fullName}`,
+        searchText: `${member.code} ${member.fullName}`,
+      })),
+    [leaderOptions]
+  );
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,16 +53,16 @@ export function VisitTeamForm({
     setLoading(true);
 
     const form = new FormData(e.currentTarget);
-    const leaderValue = form.get("leaderMemberId") as string;
-    const leaderMemberId = leaderValue === "" ? null : leaderValue;
     const area = (form.get("area") as string).trim();
+    const leaderValue = leaderMemberId.trim();
+    const leaderId = leaderValue === "" ? null : leaderValue;
 
     const result = isEdit
-      ? await updateVisitTeam(team.id, { area, leaderMemberId })
+      ? await updateVisitTeam(team.id, { area, leaderMemberId: leaderId })
       : await createVisitTeam({
           code: (form.get("code") as string).trim(),
           area,
-          leaderMemberId,
+          leaderMemberId: leaderId,
         });
 
     setLoading(false);
@@ -109,19 +120,15 @@ export function VisitTeamForm({
               <span className="font-medium text-gray-900">{team.leaderName}</span>
             </p>
           )}
-          <select
+          <SearchableSelect
             id="leaderMemberId"
-            name="leaderMemberId"
-            className={selectClass}
-            defaultValue={team?.leaderMemberId ?? ""}
-          >
-            <option value="">— Chưa chọn —</option>
-            {leaderOptions.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.code} — {member.fullName}
-              </option>
-            ))}
-          </select>
+            options={leaderSelectOptions}
+            value={leaderMemberId}
+            onChange={setLeaderMemberId}
+            placeholder="— Chưa chọn —"
+            searchPlaceholder="Tìm theo mã hoặc tên..."
+            emptyMessage="Không tìm thấy thành viên"
+          />
         </div>
       </div>
 
