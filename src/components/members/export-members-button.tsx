@@ -12,6 +12,12 @@ import type { MemberStatus } from "@prisma/client";
 const EXCEL_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
+function parseBooleanParam(value: string | null): boolean | undefined {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
+}
+
 export function ExportMembersButton() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -23,6 +29,8 @@ export function ExportMembersButton() {
 
     const status = searchParams.get("status");
     const sortBy = searchParams.get("sortBy");
+    const birthYearFrom = parseInt(searchParams.get("birthYearFrom") ?? "", 10);
+    const birthYearTo = parseInt(searchParams.get("birthYearTo") ?? "", 10);
 
     const result = await exportMembers({
       search: searchParams.get("search") || undefined,
@@ -36,6 +44,10 @@ export function ExportMembersButton() {
         searchParams.get("actualDepartment") ||
         searchParams.get("department") ||
         undefined,
+      birthYearFrom: Number.isFinite(birthYearFrom) ? birthYearFrom : undefined,
+      birthYearTo: Number.isFinite(birthYearTo) ? birthYearTo : undefined,
+      isTrusted: parseBooleanParam(searchParams.get("isTrusted")),
+      isNtpPer: parseBooleanParam(searchParams.get("isNtpPer")),
       sortBy:
         sortBy === "code" || sortBy === "fullName" || sortBy === "status"
           ? sortBy
