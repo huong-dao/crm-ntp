@@ -92,7 +92,7 @@ export function VisitTeamTable({
                 </td>
                 <td className="px-4 py-3 text-gray-600">
                   <Link
-                    href={`/members?visitTeamId=${team.id}`}
+                    href={`/members?visitStaffTeamId=${team.id}`}
                     className="hover:text-[#1e3a5f] hover:underline"
                   >
                     {team.memberCount}
@@ -150,7 +150,7 @@ export function VisitTeamTable({
               </MobileDataRow>
               <MobileDataRow label="Số nhân sự">
                 <Link
-                  href={`/members?visitTeamId=${team.id}`}
+                  href={`/members?visitStaffTeamId=${team.id}`}
                   className="hover:text-[#1e3a5f] hover:underline"
                 >
                   {team.memberCount}

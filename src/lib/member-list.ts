@@ -4,6 +4,7 @@ export type MemberFiltersInput = {
   search?: string;
   status?: MemberStatus;
   visitTeamId?: string;
+  visitStaffTeamId?: string;
   ageDepartment?: string;
   actualDepartment?: string;
   birthYearFrom?: number;

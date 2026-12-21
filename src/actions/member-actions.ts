@@ -200,6 +200,10 @@ function buildWhere(
     where.visitTeamId = filters.visitTeamId;
   }
 
+  if (filters.visitStaffTeamId) {
+    where.visitStaffTeamId = filters.visitStaffTeamId;
+  }
+
   if (filters.ageDepartment) {
     where.ageDepartmentId = filters.ageDepartment;
   }

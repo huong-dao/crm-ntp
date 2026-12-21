@@ -62,6 +62,7 @@ function parseFilters(params: SearchParams): MemberFiltersInput {
         ? (status as MemberStatus)
         : undefined,
     visitTeamId: pickParam(params, "visitTeamId"),
+    visitStaffTeamId: pickParam(params, "visitStaffTeamId"),
     ageDepartment: pickParam(params, "ageDepartment"),
     actualDepartment:
       pickParam(params, "actualDepartment") ?? pickParam(params, "department"),
