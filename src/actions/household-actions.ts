@@ -75,6 +75,7 @@ export type HouseholdsResult = {
 export type HouseholdFilters = {
   search?: string;
   status?: HouseholdStatus;
+  visitTeamId?: string;
   page?: number;
   pageSize?: number;
 };
@@ -243,6 +244,11 @@ export async function getHouseholds(
   }
   if (filters.status) {
     where.status = filters.status;
+  }
+  if (filters.visitTeamId) {
+    where.members = {
+      some: { visitTeamId: filters.visitTeamId },
+    };
   }
 
   const teamScope = buildHouseholdTeamScopeWhere(user);

@@ -14,11 +14,13 @@ import {
 function buildPageUrl(
   search: string | undefined,
   status: HouseholdStatus | undefined,
+  visitTeamId: string | undefined,
   page: number
 ): string {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
   if (status) params.set("status", status);
+  if (visitTeamId) params.set("visitTeamId", visitTeamId);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/households?${query}` : "/households";
@@ -32,6 +34,7 @@ export function HouseholdTable({
   totalPages,
   search,
   status,
+  visitTeamId,
 }: {
   households: HouseholdListItem[];
   total: number;
@@ -40,6 +43,7 @@ export function HouseholdTable({
   totalPages: number;
   search?: string;
   status?: HouseholdStatus;
+  visitTeamId?: string;
 }) {
   if (households.length === 0) {
     return (
@@ -201,7 +205,7 @@ export function HouseholdTable({
       <TablePagination
         page={page}
         totalPages={totalPages}
-        getPageHref={(p) => buildPageUrl(search, status, p)}
+        getPageHref={(p) => buildPageUrl(search, status, visitTeamId, p)}
         summary={
           <>
             Hiển thị {start}–{end} / {total} hộ

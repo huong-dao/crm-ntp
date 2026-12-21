@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { DEFAULT_PAGE_SIZE } from "@/lib/member-list";
 import { HOUSEHOLD_STATUS_LABELS } from "@/lib/household-status";
+import { prisma } from "@/lib/prisma";
 
 const HOUSEHOLD_STATUS_VALUES: HouseholdStatus[] = ["active", "inactive"];
 
@@ -35,16 +36,26 @@ export default async function HouseholdsPage({
   const search = pickParam(params, "search");
   const statusRaw = pickParam(params, "status");
   const status = statusRaw && isHouseholdStatus(statusRaw) ? statusRaw : undefined;
+  const visitTeamId = pickParam(params, "visitTeamId");
   const pageRaw = pickParam(params, "page");
   const parsedPage = pageRaw ? parseInt(pageRaw, 10) : 1;
   const page = Number.isFinite(parsedPage) ? parsedPage : 1;
 
-  const result = await getHouseholds({
-    search,
-    status,
-    page,
-    pageSize: DEFAULT_PAGE_SIZE,
-  });
+  const [result, visitTeam] = await Promise.all([
+    getHouseholds({
+      search,
+      status,
+      visitTeamId,
+      page,
+      pageSize: DEFAULT_PAGE_SIZE,
+    }),
+    visitTeamId
+      ? prisma.visitTeam.findUnique({
+          where: { id: visitTeamId },
+          select: { id: true, code: true },
+        })
+      : Promise.resolve(null),
+  ]);
 
   return (
     <div>
@@ -62,10 +73,25 @@ export default async function HouseholdsPage({
         </div>
       </div>
 
+      {visitTeamId && (
+        <div className="mt-4 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-900">
+          <span>
+            Đang lọc theo tổ thăm viếng:{" "}
+            <strong>{visitTeam?.code ?? visitTeamId}</strong>
+          </span>
+          <Link href="/households" className="text-blue-700 hover:underline">
+            Bỏ lọc
+          </Link>
+        </div>
+      )}
+
       <form
         method="get"
         className="mt-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
       >
+        {visitTeamId && (
+          <input type="hidden" name="visitTeamId" value={visitTeamId} />
+        )}
         <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-[200px] flex-1 space-y-2">
             <Label htmlFor="household-search">Tìm kiếm</Label>
@@ -93,7 +119,7 @@ export default async function HouseholdsPage({
             </select>
           </div>
           <Button type="submit" icon={SearchIcon}>Tìm</Button>
-          {(search || status) && (
+          {(search || status || visitTeamId) && (
             <Button type="button" variant="outline" asChild icon={CancelIcon}>
               <Link href="/households">Xóa bộ lọc</Link>
             </Button>
@@ -109,6 +135,7 @@ export default async function HouseholdsPage({
         totalPages={result.totalPages}
         search={search}
         status={status}
+        visitTeamId={visitTeamId}
       />
     </div>
   );
