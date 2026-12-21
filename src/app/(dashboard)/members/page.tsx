@@ -21,6 +21,7 @@ import {
 import type { MemberStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ViewIcon } from "@/lib/button-icons";
+import { auth } from "@/lib/auth";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -95,6 +96,8 @@ export default async function MembersPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const session = await auth();
+  const isAdmin = session?.user?.role === "admin";
   const params = await searchParams;
   const filters = parseFilters(params);
 
@@ -130,7 +133,7 @@ export default async function MembersPage({
             <ExportMembersButton />
           </Suspense>
           <DownloadImportTemplateButton fetchTemplate={getMemberImportTemplate} />
-          <ImportMembersDialog />
+          {isAdmin && <ImportMembersDialog />}
           <AddMemberLink />
         </div>
       </div>

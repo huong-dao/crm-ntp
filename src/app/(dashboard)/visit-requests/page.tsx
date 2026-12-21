@@ -15,6 +15,7 @@ import {
 } from "@/lib/visit-request-list";
 import type { VisitRequestStatus } from "@prisma/client";
 import { DEFAULT_PAGE_SIZE } from "@/lib/member-list";
+import { auth } from "@/lib/auth";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -42,6 +43,8 @@ export default async function VisitRequestsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const session = await auth();
+  const isAdmin = session?.user?.role === "admin";
   const params = await searchParams;
   const search = pickParam(params, "search");
   const visitTeamId = pickParam(params, "visitTeamId");
@@ -91,7 +94,7 @@ export default async function VisitRequestsPage({
           <DownloadImportTemplateButton
             fetchTemplate={getVisitRequestImportTemplate}
           />
-          <ImportVisitRequestsDialog />
+          {isAdmin && <ImportVisitRequestsDialog />}
           <Button asChild icon={AddIcon}>
             <Link href="/visit-requests/new">Tạo đơn</Link>
           </Button>

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { DEFAULT_PAGE_SIZE } from "@/lib/member-list";
+import { auth } from "@/lib/auth";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,6 +27,8 @@ export default async function VisitTeamsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const session = await auth();
+  const isAdmin = session?.user?.role === "admin";
   const params = await searchParams;
   const search = pickParam(params, "search");
   const pageRaw = pickParam(params, "page");
@@ -49,10 +52,12 @@ export default async function VisitTeamsPage({
             <ExportVisitTeamsButton />
           </Suspense>
           <DownloadImportTemplateButton fetchTemplate={getVisitTeamImportTemplate} />
-          <ImportVisitTeamsDialog />
-          <Button asChild icon={AddIcon}>
-            <Link href="/visit-teams/new">Thêm tổ</Link>
-          </Button>
+          {isAdmin && <ImportVisitTeamsDialog />}
+          {isAdmin && (
+            <Button asChild icon={AddIcon}>
+              <Link href="/visit-teams/new">Thêm tổ</Link>
+            </Button>
+          )}
         </div>
       </div>
 
