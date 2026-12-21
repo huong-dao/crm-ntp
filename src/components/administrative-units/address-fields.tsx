@@ -28,8 +28,29 @@ type AddressFieldsProps = {
   hasAdministrativeData: boolean;
 };
 
+const ADMIN_PREFIX_PATTERN =
+  /^(thanh pho|tp\.?|tinh|quan|huyen|thi xa|thi tran|phuong|xa)\s+/i;
+
+function stripDiacritics(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0111/gi, "d");
+}
+
 function normalizeName(value: string): string {
-  return value.trim().toLowerCase();
+  let result = stripDiacritics(value)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(ADMIN_PREFIX_PATTERN, "")
+    .trim();
+
+  if (/^\d+$/.test(result)) {
+    result = String(parseInt(result, 10));
+  }
+
+  return result;
 }
 
 function findByName<T extends { id: string; name: string }>(
