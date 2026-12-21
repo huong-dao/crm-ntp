@@ -693,6 +693,14 @@ export async function exportHouseholds(
         },
       ];
     }
+    if (filters.status) {
+      where.status = filters.status;
+    }
+    if (filters.visitTeamId) {
+      where.members = {
+        some: { visitTeamId: filters.visitTeamId },
+      };
+    }
 
     const teamScope = buildHouseholdTeamScopeWhere(user);
     const scopedWhere: Prisma.HouseholdWhereInput = teamScope
