@@ -1,8 +1,10 @@
 import {
   getAdministrativeUnitStats,
+  getNewAdministrativeUnitStats,
   getProvinces,
 } from "@/actions/administrative-unit-actions";
 import { ImportAdministrativeUnitsDialog } from "@/components/administrative-units/import-units-dialog";
+import { ImportNewAdministrativeUnitsDialog } from "@/components/administrative-units/import-new-units-dialog";
 import { ProvinceTable } from "@/components/administrative-units/province-table";
 import { Button } from "@/components/ui/button";
 import { CancelIcon, SearchIcon } from "@/lib/button-icons";
@@ -34,8 +36,9 @@ export default async function AdministrativeUnitsPage({
   const parsedPage = pageRaw ? parseInt(pageRaw, 10) : 1;
   const page = Number.isFinite(parsedPage) ? parsedPage : 1;
 
-  const [stats, result] = await Promise.all([
+  const [stats, newStats, result] = await Promise.all([
     getAdministrativeUnitStats(),
+    getNewAdministrativeUnitStats(),
     getProvinces({
       search,
       page,
@@ -54,6 +57,20 @@ export default async function AdministrativeUnitsPage({
           </p>
         </div>
         {isAdmin && <ImportAdministrativeUnitsDialog />}
+      </div>
+
+      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Địa chỉ hành chính mới (sau sáp nhập)
+            </h2>
+            <p className="mt-1 text-sm text-gray-600">
+              {newStats.provinceCount} tỉnh/thành · {newStats.wardCount} phường/xã
+            </p>
+          </div>
+          {isAdmin && <ImportNewAdministrativeUnitsDialog />}
+        </div>
       </div>
 
       <form

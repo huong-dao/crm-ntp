@@ -302,6 +302,33 @@ model Ward {
   @@map("wards")
 }
 
+model NewProvince {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  wards NewWard[]
+
+  @@index([name])
+  @@map("new_provinces")
+}
+
+model NewWard {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  level         String
+  newProvinceId String   @map("new_province_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  province NewProvince @relation(fields: [newProvinceId], references: [id], onDelete: Cascade)
+
+  @@index([newProvinceId])
+  @@index([name])
+  @@map("new_wards")
+}
+
 model MemberImportLogRow {
   id         String                @id @default(cuid())
   logId      String                @map("log_id")

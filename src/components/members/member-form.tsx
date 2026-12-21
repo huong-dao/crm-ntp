@@ -141,6 +141,7 @@ export function MemberForm({
   defaultHouseholdId,
   forceCreateHousehold = false,
   hasAdministrativeData = false,
+  hasNewAdministrativeData = false,
 }: {
   mode: "create" | "edit";
   options: MemberFormOptions;
@@ -149,6 +150,7 @@ export function MemberForm({
   /** Khi chưa có hộ nào — tự tạo hộ mới khi lưu */
   forceCreateHousehold?: boolean;
   hasAdministrativeData?: boolean;
+  hasNewAdministrativeData?: boolean;
 }) {
   const router = useRouter();
   const isEdit = mode === "edit" && member;
@@ -497,6 +499,7 @@ export function MemberForm({
           values={address}
           onChange={updateAddress}
           hasAdministrativeData={hasAdministrativeData}
+          hasNewAdministrativeData={hasNewAdministrativeData}
         />
 
         <Field label="Địa chỉ cũ đầy đủ" className="sm:col-span-3">

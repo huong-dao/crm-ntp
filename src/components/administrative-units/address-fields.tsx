@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   getDistrictOptionsByProvince,
+  getNewProvinceOptions,
+  getNewWardOptionsByProvince,
   getProvinceOptions,
   getWardOptionsByDistrict,
-  getWardOptionsByProvince,
   type DistrictOption,
+  type NewProvinceOption,
+  type NewWardOption,
   type ProvinceOption,
   type WardOption,
 } from "@/actions/administrative-unit-actions";
@@ -26,6 +29,7 @@ type AddressFieldsProps = {
   values: AddressFieldValues;
   onChange: (field: keyof AddressFieldValues, value: string) => void;
   hasAdministrativeData: boolean;
+  hasNewAdministrativeData: boolean;
 };
 
 const ADMIN_PREFIX_PATTERN =
@@ -62,23 +66,20 @@ function findByName<T extends { id: string; name: string }>(
   return items.find((item) => normalizeName(item.name) === target);
 }
 
-function wardLabel(ward: WardOption, includeDistrict: boolean): string {
-  if (includeDistrict) {
-    return `${ward.name} — ${ward.districtName}`;
-  }
-  return ward.name;
-}
-
 export function AddressFields({
   values,
   onChange,
   hasAdministrativeData,
+  hasNewAdministrativeData,
 }: AddressFieldsProps) {
   const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
   const [oldDistricts, setOldDistricts] = useState<DistrictOption[]>([]);
   const [oldWards, setOldWards] = useState<WardOption[]>([]);
-  const [newWards, setNewWards] = useState<WardOption[]>([]);
   const [loadingProvinces, setLoadingProvinces] = useState(false);
+
+  const [newProvinces, setNewProvinces] = useState<NewProvinceOption[]>([]);
+  const [newWards, setNewWards] = useState<NewWardOption[]>([]);
+  const [loadingNewProvinces, setLoadingNewProvinces] = useState(false);
 
   const [oldProvinceId, setOldProvinceId] = useState("");
   const [oldDistrictId, setOldDistrictId] = useState("");
@@ -101,11 +102,6 @@ export function AddressFields({
         if (matchedOldProvince) {
           setOldProvinceId(matchedOldProvince.id);
         }
-
-        const matchedNewProvince = findByName(items, values.newProvince);
-        if (matchedNewProvince) {
-          setNewProvinceId(matchedNewProvince.id);
-        }
       })
       .finally(() => {
         if (!cancelled) setLoadingProvinces(false);
@@ -114,7 +110,32 @@ export function AddressFields({
     return () => {
       cancelled = true;
     };
-  }, [hasAdministrativeData, values.oldProvince, values.newProvince]);
+  }, [hasAdministrativeData, values.oldProvince]);
+
+  useEffect(() => {
+    if (!hasNewAdministrativeData) return;
+
+    let cancelled = false;
+    setLoadingNewProvinces(true);
+
+    getNewProvinceOptions()
+      .then((items) => {
+        if (cancelled) return;
+        setNewProvinces(items);
+
+        const matchedNewProvince = findByName(items, values.newProvince);
+        if (matchedNewProvince) {
+          setNewProvinceId(matchedNewProvince.id);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingNewProvinces(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasNewAdministrativeData, values.newProvince]);
 
   useEffect(() => {
     if (!oldProvinceId) {
@@ -171,7 +192,7 @@ export function AddressFields({
 
     let cancelled = false;
 
-    getWardOptionsByProvince(newProvinceId).then((items) => {
+    getNewWardOptionsByProvince(newProvinceId).then((items) => {
       if (cancelled) return;
       setNewWards(items);
 
@@ -192,6 +213,16 @@ export function AddressFields({
         searchText: `${province.name} ${province.code}`,
       })),
     [provinces]
+  );
+
+  const newProvinceOptions = useMemo(
+    () =>
+      newProvinces.map((province) => ({
+        value: province.id,
+        label: province.name,
+        searchText: `${province.name} ${province.code}`,
+      })),
+    [newProvinces]
   );
 
   const oldDistrictOptions = useMemo(
@@ -218,8 +249,8 @@ export function AddressFields({
     () =>
       newWards.map((ward) => ({
         value: ward.id,
-        label: wardLabel(ward, true),
-        searchText: `${ward.name} ${ward.districtName} ${ward.code}`,
+        label: ward.name,
+        searchText: `${ward.name} ${ward.code} ${ward.level}`,
       })),
     [newWards]
   );
@@ -250,7 +281,7 @@ export function AddressFields({
 
   function handleNewProvinceChange(provinceId: string) {
     setNewProvinceId(provinceId);
-    const province = provinces.find((item) => item.id === provinceId);
+    const province = newProvinces.find((item) => item.id === provinceId);
     onChange("newProvince", province?.name ?? "");
     onChange("newWard", "");
     setNewWardId("");
@@ -262,9 +293,15 @@ export function AddressFields({
     onChange("newWard", ward?.name ?? "");
   }
 
-  const selectPlaceholder = loadingProvinces
+  const oldSelectPlaceholder = loadingProvinces
     ? "Đang tải..."
     : hasAdministrativeData
+      ? "— Chọn —"
+      : "Chưa có dữ liệu — import tại menu Địa chỉ HC";
+
+  const newSelectPlaceholder = loadingNewProvinces
+    ? "Đang tải..."
+    : hasNewAdministrativeData
       ? "— Chọn —"
       : "Chưa có dữ liệu — import tại menu Địa chỉ HC";
 
@@ -275,6 +312,10 @@ export function AddressFields({
           <input type="hidden" name="oldProvince" value={values.oldProvince} />
           <input type="hidden" name="oldDistrict" value={values.oldDistrict} />
           <input type="hidden" name="oldWard" value={values.oldWard} />
+        </>
+      )}
+      {hasNewAdministrativeData && (
+        <>
           <input type="hidden" name="newProvince" value={values.newProvince} />
           <input type="hidden" name="newWard" value={values.newWard} />
         </>
@@ -291,7 +332,7 @@ export function AddressFields({
             options={provinceOptions}
             value={oldProvinceId}
             onChange={handleOldProvinceChange}
-            placeholder={selectPlaceholder}
+            placeholder={oldSelectPlaceholder}
             disabled={loadingProvinces || provinces.length === 0}
             emptyMessage="Không tìm thấy tỉnh/thành"
           />
@@ -351,18 +392,18 @@ export function AddressFields({
       </div>
 
       <div className="space-y-2 sm:col-span-3">
-        <p className="text-sm font-medium text-gray-900">Địa chỉ mới</p>
+        <p className="text-sm font-medium text-gray-900">Địa chỉ mới (2 cấp)</p>
       </div>
 
       <div className="space-y-2">
         <label className="text-sm font-medium">Tỉnh mới</label>
-        {hasAdministrativeData ? (
+        {hasNewAdministrativeData ? (
           <SearchableSelect
-            options={provinceOptions}
+            options={newProvinceOptions}
             value={newProvinceId}
             onChange={handleNewProvinceChange}
-            placeholder={selectPlaceholder}
-            disabled={loadingProvinces || provinces.length === 0}
+            placeholder={newSelectPlaceholder}
+            disabled={loadingNewProvinces || newProvinces.length === 0}
             emptyMessage="Không tìm thấy tỉnh/thành"
           />
         ) : (
@@ -378,7 +419,7 @@ export function AddressFields({
 
       <div className="space-y-2">
         <label className="text-sm font-medium">Phường mới</label>
-        {hasAdministrativeData ? (
+        {hasNewAdministrativeData ? (
           <SearchableSelect
             options={newWardOptions}
             value={newWardId}

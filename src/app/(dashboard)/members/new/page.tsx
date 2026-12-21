@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { getAdministrativeUnitStats } from "@/actions/administrative-unit-actions";
+import {
+  getAdministrativeUnitStats,
+  getNewAdministrativeUnitStats,
+} from "@/actions/administrative-unit-actions";
 import { getMemberFormOptions } from "@/actions/member-actions";
 import { MemberForm } from "@/components/members/member-form";
 import { Button } from "@/components/ui/button";
@@ -24,13 +27,16 @@ export default async function NewMemberPage({
 
   let options;
   let hasAdministrativeData = false;
+  let hasNewAdministrativeData = false;
   try {
-    const [formOptions, stats] = await Promise.all([
+    const [formOptions, stats, newStats] = await Promise.all([
       getMemberFormOptions(),
       getAdministrativeUnitStats(),
+      getNewAdministrativeUnitStats(),
     ]);
     options = formOptions;
     hasAdministrativeData = stats.provinceCount > 0;
+    hasNewAdministrativeData = newStats.provinceCount > 0;
   } catch {
     return (
       <div>
@@ -77,6 +83,7 @@ export default async function NewMemberPage({
         defaultHouseholdId={householdValid ? householdId : undefined}
         forceCreateHousehold={options.households.length === 0}
         hasAdministrativeData={hasAdministrativeData}
+        hasNewAdministrativeData={hasNewAdministrativeData}
       />
     </div>
   );

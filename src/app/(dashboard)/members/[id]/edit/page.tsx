@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdministrativeUnitStats } from "@/actions/administrative-unit-actions";
+import {
+  getAdministrativeUnitStats,
+  getNewAdministrativeUnitStats,
+} from "@/actions/administrative-unit-actions";
 import {
   getMemberById,
   getMemberFormOptions,
@@ -15,10 +18,11 @@ export default async function EditMemberPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [member, options, stats] = await Promise.all([
+  const [member, options, stats, newStats] = await Promise.all([
     getMemberById(id),
     getMemberFormOptions(),
     getAdministrativeUnitStats(),
+    getNewAdministrativeUnitStats(),
   ]);
 
   if (!member) {
@@ -44,6 +48,7 @@ export default async function EditMemberPage({
         member={member}
         options={options}
         hasAdministrativeData={stats.provinceCount > 0}
+        hasNewAdministrativeData={newStats.provinceCount > 0}
       />
     </div>
   );
